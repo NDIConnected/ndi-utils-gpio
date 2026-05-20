@@ -1,0 +1,11 @@
+Third-party components included with NDI GPIO Panel:
+
+1) .NET Desktop Runtime 8 (bundled in the self-contained build)
+   License: MIT
+   Source: https://github.com/dotnet/runtime
+   License text: https://licenses.nuget.org/MIT
+
+2) Processing.NDI.Lib.x64.dll (NDI SDK)
+   License: NDI® SDK license (see NewTek/Vizrt terms)
+   Source: https://www.ndi.tv/sdk/
+   License reference: consult NDI SDK distribution for full terms.

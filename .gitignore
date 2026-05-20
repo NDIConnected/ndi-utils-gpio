@@ -1,0 +1,19 @@
+# Build
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.suo
+.vs/
+
+# NDI SDK (obtain separately; not redistributable via this repo)
+Processing.NDI.Lib.x64.dll
+
+# Installer outputs & large dependencies
+installer/*.exe
+installer/Dependencies/
+
+# OS / IDE
+Thumbs.db
+*.log

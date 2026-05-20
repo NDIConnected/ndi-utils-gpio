@@ -1,0 +1,553 @@
+<Window x:Class="GpioPanel.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="GPIO Panel" Height="600" Width="720" MinHeight="560" MinWidth="680"
+        Loaded="Window_Loaded" Closing="Window_Closing" Background="#FF191919"
+        WindowStyle="None" ResizeMode="CanResize">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0"
+                      ResizeBorderThickness="6"
+                      CornerRadius="0"
+                      GlassFrameThickness="0"/>
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <SolidColorBrush x:Key="ButtonBaseBrush" Color="#FF323232"/>
+        <SolidColorBrush x:Key="ButtonActiveBrush" Color="#FF2E32A9"/>
+        <SolidColorBrush x:Key="TitleBarBrush" Color="#FF2E32A9"/>
+        <SolidColorBrush x:Key="PanelBorderBrush" Color="#FF3D3D3D"/>
+        <SolidColorBrush x:Key="PanelHeaderBrush" Color="#FF252525"/>
+        <SolidColorBrush x:Key="HintForegroundBrush" Color="#FF909090"/>
+        <SolidColorBrush x:Key="SectionTitleBrush" Color="#FFE0E0E0"/>
+
+        <Style x:Key="SectionTitleStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource SectionTitleBrush}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+
+        <Style x:Key="HintTextStyle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource HintForegroundBrush}"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,4,0,8"/>
+        </Style>
+
+        <Style x:Key="SectionPanelStyle" TargetType="Border">
+            <Setter Property="BorderBrush" Value="{StaticResource PanelBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Background" Value="#FF1F1F1F"/>
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+
+        <Style x:Key="DarkTextBoxStyle" TargetType="TextBox">
+            <Setter Property="Background" Value="#FF323232"/>
+            <Setter Property="Foreground" Value="#FFC8C8C8"/>
+            <Setter Property="BorderBrush" Value="#FF4A4A4A"/>
+            <Setter Property="Padding" Value="4,2"/>
+        </Style>
+
+        <Style x:Key="DarkComboBoxItemStyle" TargetType="ComboBoxItem">
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="Foreground" Value="#FFE8E8E8"/>
+            <Setter Property="Background" Value="#FF323232"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="8,5"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource ButtonActiveBrush}"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Foreground" Value="#FF707070"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DarkComboBoxStyle" TargetType="ComboBox">
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="Background" Value="#FF323232"/>
+            <Setter Property="Foreground" Value="#FFE8E8E8"/>
+            <Setter Property="BorderBrush" Value="#FF4A4A4A"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="6,4,28,4"/>
+            <Setter Property="MinHeight" Value="28"/>
+            <Setter Property="ItemContainerStyle" Value="{StaticResource DarkComboBoxItemStyle}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <ToggleButton x:Name="ToggleButton"
+                                          Focusable="False"
+                                          ClickMode="Press"
+                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border x:Name="Border"
+                                                Background="#FF323232"
+                                                BorderBrush="#FF4A4A4A"
+                                                BorderThickness="1"
+                                                CornerRadius="2">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="22"/>
+                                                </Grid.ColumnDefinitions>
+                                                <ContentPresenter Grid.Column="0"
+                                                                  Margin="6,4,4,4"
+                                                                  HorizontalAlignment="Left"
+                                                                  VerticalAlignment="Center"
+                                                                  Content="{Binding SelectionBoxItem, RelativeSource={RelativeSource AncestorType=ComboBox}}"
+                                                                  ContentTemplate="{Binding SelectionBoxItemTemplate, RelativeSource={RelativeSource AncestorType=ComboBox}}"
+                                                                  ContentTemplateSelector="{Binding ItemTemplateSelector, RelativeSource={RelativeSource AncestorType=ComboBox}}"
+                                                                  TextElement.Foreground="#FFE8E8E8"/>
+                                                <Path Grid.Column="1"
+                                                      Data="M 0 0 L 4 4 L 8 0 Z"
+                                                      Fill="#FFC8C8C8"
+                                                      HorizontalAlignment="Center"
+                                                      VerticalAlignment="Center"
+                                                      Margin="0,0,6,0"/>
+                                            </Grid>
+                                        </Border>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <Popup x:Name="PART_Popup"
+                                   AllowsTransparency="True"
+                                   Placement="Bottom"
+                                   IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   PopupAnimation="Slide"
+                                   Focusable="False">
+                                <Border x:Name="DropDownBorder"
+                                        MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                                        MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                                        Background="#FF323232"
+                                        BorderBrush="#FF4A4A4A"
+                                        BorderThickness="1"
+                                        CornerRadius="2"
+                                        SnapsToDevicePixels="True">
+                                    <ScrollViewer SnapsToDevicePixels="True"
+                                                  Padding="2"
+                                                  Background="#FF323232">
+                                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ToggleButton" Property="Opacity" Value="0.55"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DarkTabControlStyle" TargetType="TabControl">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="{StaticResource PanelBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+        </Style>
+
+        <Style x:Key="DarkTabItemStyle" TargetType="TabItem">
+            <Setter Property="Foreground" Value="#FFC8C8C8"/>
+            <Setter Property="Background" Value="#FF252525"/>
+            <Setter Property="BorderBrush" Value="{StaticResource PanelBorderBrush}"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="Margin" Value="0,0,4,0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="TabBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1,1,1,0"
+                                CornerRadius="4,4,0,0"
+                                Padding="{TemplateBinding Padding}"
+                                Margin="{TemplateBinding Margin}">
+                            <ContentPresenter ContentSource="Header"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="{StaticResource TitleBarBrush}"/>
+                                <Setter Property="Foreground" Value="White"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="#FF3A3A5A"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ChannelButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource ButtonBaseBrush}"/>
+            <Setter Property="Foreground" Value="#FFC8C8C8"/>
+            <Setter Property="BorderBrush" Value="#FF4A4A4A"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="4,2"/>
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              RecognizesAccessKey="True"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="{StaticResource ButtonActiveBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Border" Property="Opacity" Value="0.6"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="TitleBarButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Width" Value="40"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Border"
+                                Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="#33222222"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="#55222222"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="36"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Custom title bar -->
+        <Grid Grid.Row="0" Background="{StaticResource TitleBarBrush}" MouseDown="TitleBar_MouseDown">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Image Grid.Column="0"
+                   Source="/Resources/ndi_logo.png"
+                   Height="22"
+                   Margin="10,0,6,0"
+                   VerticalAlignment="Center"
+                   RenderOptions.BitmapScalingMode="HighQuality"
+                   SnapsToDevicePixels="True"/>
+            <TextBlock Grid.Column="1"
+                       Text="GPIO Panel"
+                       VerticalAlignment="Center"
+                       Foreground="White"
+                       FontWeight="SemiBold"
+                       FontSize="13"/>
+            <StackPanel Grid.Column="3" Grid.ColumnSpan="3" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="–" Style="{StaticResource TitleBarButtonStyle}" Click="MinimizeButton_Click"/>
+                <Button Content="×" Style="{StaticResource TitleBarButtonStyle}" Click="CloseButton_Click"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Main content -->
+        <Grid Grid.Row="1" Margin="8,8,8,8">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*" MinHeight="96"/>
+            </Grid.RowDefinitions>
+
+            <TabControl Grid.Row="0"
+                        x:Name="ModeTabControl"
+                        Style="{StaticResource DarkTabControlStyle}"
+                        Margin="0,0,0,8"
+                        SelectionChanged="ModeTabControl_SelectionChanged">
+                <TabControl.Resources>
+                    <Style TargetType="TabItem" BasedOn="{StaticResource DarkTabItemStyle}"/>
+                </TabControl.Resources>
+
+                <TabItem Header="Sender">
+                    <Border Style="{StaticResource SectionPanelStyle}" Margin="0,4,0,0" Padding="8">
+                        <StackPanel HorizontalAlignment="Stretch">
+                            <TextBlock Style="{StaticResource SectionTitleStyle}"
+                                       Text="Publish as NDI source"/>
+                            <TextBlock Style="{StaticResource HintTextStyle}"
+                                       Text="Makes this panel visible on the network. Remote apps can receive GPIO commands from you."/>
+                            <TextBlock Text="NDI source name:" Foreground="#FFC8C8C8" FontSize="11" Margin="0,0,0,4"/>
+                            <TextBox x:Name="SenderNameTextBox"
+                                     Style="{StaticResource DarkTextBoxStyle}"
+                                     Text="NDI GPIO"
+                                     TextChanged="SenderNameTextBox_TextChanged"/>
+                            <Button x:Name="StartSenderButton"
+                                    Content="Start Sender"
+                                    Margin="0,10,0,0"
+                                    HorizontalAlignment="Left"
+                                    MinWidth="108"
+                                    Click="StartSenderButton_Click"
+                                    Style="{StaticResource ChannelButtonStyle}"/>
+                            <TextBlock x:Name="SenderStatusTextBlock"
+                                       Margin="0,10,0,0"
+                                       Foreground="#FF7EB87E"
+                                       FontSize="11"
+                                       TextWrapping="Wrap"
+                                       Text="NDI ready. Enter a name and click Start Sender."/>
+                        </StackPanel>
+                    </Border>
+                </TabItem>
+
+                <TabItem Header="Receiver">
+                    <Border Style="{StaticResource SectionPanelStyle}" Margin="0,4,0,0" Padding="8">
+                        <StackPanel HorizontalAlignment="Stretch">
+                            <TextBlock Style="{StaticResource SectionTitleStyle}"
+                                       Text="Connect to remote source"/>
+                            <TextBlock Style="{StaticResource HintTextStyle}"
+                                       Text="Pick a network source. LEDs = remote state. Fire sends upstream when Sender is off."/>
+                            <TextBlock Text="NDI source on the network:" Foreground="#FFC8C8C8" FontSize="11" Margin="0,0,0,4"/>
+                            <ComboBox x:Name="SourcesComboBox"
+                                      Style="{StaticResource DarkComboBoxStyle}"
+                                      Margin="0,0,0,10"/>
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="RefreshSourcesButton"
+                                        Content="Refresh"
+                                        MinWidth="72"
+                                        Margin="0,0,6,0"
+                                        Click="RefreshSourcesButton_Click"
+                                        Style="{StaticResource ChannelButtonStyle}"/>
+                                <Button x:Name="ConnectReceiverButton"
+                                        Content="Connect"
+                                        MinWidth="72"
+                                        Click="ConnectReceiverButton_Click"
+                                        Style="{StaticResource ChannelButtonStyle}"/>
+                            </StackPanel>
+                            <TextBlock x:Name="ReceiverStatusTextBlock"
+                                       Margin="0,10,0,0"
+                                       Foreground="#FF7EB87E"
+                                       FontSize="11"
+                                       TextWrapping="Wrap"
+                                       Text="Not connected. Refresh the list and choose a source."/>
+                        </StackPanel>
+                    </Border>
+                </TabItem>
+            </TabControl>
+
+            <!-- GPIO channels -->
+            <Border Grid.Row="1" Style="{StaticResource SectionPanelStyle}" Margin="0,0,0,6" Padding="8,6,8,8" MinHeight="120">
+                <Grid VerticalAlignment="Top">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Margin="0,0,0,4">
+                        <TextBlock Style="{StaticResource SectionTitleStyle}" Text="GPIO (GPO_1 … GPO_8)"/>
+                        <TextBlock Foreground="{StaticResource HintForegroundBrush}"
+                                   FontSize="10"
+                                   Margin="0,2,0,0"
+                                   Text="Fire = send · Toggle = latch · ● = remote LED"/>
+                    </StackPanel>
+                    <TextBlock Grid.Row="1" x:Name="TransmissionModeTextBlock"
+                               Margin="0,0,0,8"
+                               FontSize="11"
+                               FontWeight="SemiBold"
+                               Foreground="#FFFFB74D"
+                               Text="Command routing: no active connection — use the Sender or Receiver tab first."/>
+                    <StackPanel Grid.Row="2"
+                                HorizontalAlignment="Left"
+                                Margin="0,2,0,0">
+                        <!-- Row 1: Ch 1–4 -->
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <StackPanel Margin="0,0,20,0">
+                                <TextBlock Text="Ch 1 · GPO_1" FontWeight="SemiBold" FontSize="11" Foreground="#FFC8C8C8"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                    <Button x:Name="Button1" Content="Fire" Width="46" Margin="0,0,6,0"
+                                            Click="ChannelButton_Click"
+                                            PreviewMouseDown="ChannelButton_PreviewMouseDown"
+                                            PreviewMouseUp="ChannelButton_PreviewMouseUp" Style="{StaticResource ChannelButtonStyle}"/>
+                                    <CheckBox x:Name="ToggleMode1" Content="Toggle" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="#FFC8C8C8" FontSize="11"/>
+                                    <Border x:Name="Led1" Width="18" Height="18" CornerRadius="9" BorderBrush="Black" BorderThickness="1"
+                                            Background="DarkGray" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,20,0">
+                                <TextBlock Text="Ch 2 · GPO_2" FontWeight="SemiBold" FontSize="11" Foreground="#FFC8C8C8"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                    <Button x:Name="Button2" Content="Fire" Width="46" Margin="0,0,6,0"
+                                            Click="ChannelButton_Click"
+                                            PreviewMouseDown="ChannelButton_PreviewMouseDown"
+                                            PreviewMouseUp="ChannelButton_PreviewMouseUp" Style="{StaticResource ChannelButtonStyle}"/>
+                                    <CheckBox x:Name="ToggleMode2" Content="Toggle" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="#FFC8C8C8" FontSize="11"/>
+                                    <Border x:Name="Led2" Width="18" Height="18" CornerRadius="9" BorderBrush="Black" BorderThickness="1"
+                                            Background="DarkGray" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,20,0">
+                                <TextBlock Text="Ch 3 · GPO_3" FontWeight="SemiBold" FontSize="11" Foreground="#FFC8C8C8"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                    <Button x:Name="Button3" Content="Fire" Width="46" Margin="0,0,6,0"
+                                            Click="ChannelButton_Click"
+                                            PreviewMouseDown="ChannelButton_PreviewMouseDown"
+                                            PreviewMouseUp="ChannelButton_PreviewMouseUp" Style="{StaticResource ChannelButtonStyle}"/>
+                                    <CheckBox x:Name="ToggleMode3" Content="Toggle" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="#FFC8C8C8" FontSize="11"/>
+                                    <Border x:Name="Led3" Width="18" Height="18" CornerRadius="9" BorderBrush="Black" BorderThickness="1"
+                                            Background="DarkGray" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="Ch 4 · GPO_4" FontWeight="SemiBold" FontSize="11" Foreground="#FFC8C8C8"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                    <Button x:Name="Button4" Content="Fire" Width="46" Margin="0,0,6,0"
+                                            Click="ChannelButton_Click"
+                                            PreviewMouseDown="ChannelButton_PreviewMouseDown"
+                                            PreviewMouseUp="ChannelButton_PreviewMouseUp" Style="{StaticResource ChannelButtonStyle}"/>
+                                    <CheckBox x:Name="ToggleMode4" Content="Toggle" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="#FFC8C8C8" FontSize="11"/>
+                                    <Border x:Name="Led4" Width="18" Height="18" CornerRadius="9" BorderBrush="Black" BorderThickness="1"
+                                            Background="DarkGray" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+                        <!-- Row 2: Ch 5–8 -->
+                        <StackPanel Orientation="Horizontal">
+                            <StackPanel Margin="0,0,20,0">
+                                <TextBlock Text="Ch 5 · GPO_5" FontWeight="SemiBold" FontSize="11" Foreground="#FFC8C8C8"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                    <Button x:Name="Button5" Content="Fire" Width="46" Margin="0,0,6,0"
+                                            Click="ChannelButton_Click"
+                                            PreviewMouseDown="ChannelButton_PreviewMouseDown"
+                                            PreviewMouseUp="ChannelButton_PreviewMouseUp" Style="{StaticResource ChannelButtonStyle}"/>
+                                    <CheckBox x:Name="ToggleMode5" Content="Toggle" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="#FFC8C8C8" FontSize="11"/>
+                                    <Border x:Name="Led5" Width="18" Height="18" CornerRadius="9" BorderBrush="Black" BorderThickness="1"
+                                            Background="DarkGray" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,20,0">
+                                <TextBlock Text="Ch 6 · GPO_6" FontWeight="SemiBold" FontSize="11" Foreground="#FFC8C8C8"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                    <Button x:Name="Button6" Content="Fire" Width="46" Margin="0,0,6,0"
+                                            Click="ChannelButton_Click"
+                                            PreviewMouseDown="ChannelButton_PreviewMouseDown"
+                                            PreviewMouseUp="ChannelButton_PreviewMouseUp" Style="{StaticResource ChannelButtonStyle}"/>
+                                    <CheckBox x:Name="ToggleMode6" Content="Toggle" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="#FFC8C8C8" FontSize="11"/>
+                                    <Border x:Name="Led6" Width="18" Height="18" CornerRadius="9" BorderBrush="Black" BorderThickness="1"
+                                            Background="DarkGray" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,20,0">
+                                <TextBlock Text="Ch 7 · GPO_7" FontWeight="SemiBold" FontSize="11" Foreground="#FFC8C8C8"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                    <Button x:Name="Button7" Content="Fire" Width="46" Margin="0,0,6,0"
+                                            Click="ChannelButton_Click"
+                                            PreviewMouseDown="ChannelButton_PreviewMouseDown"
+                                            PreviewMouseUp="ChannelButton_PreviewMouseUp" Style="{StaticResource ChannelButtonStyle}"/>
+                                    <CheckBox x:Name="ToggleMode7" Content="Toggle" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="#FFC8C8C8" FontSize="11"/>
+                                    <Border x:Name="Led7" Width="18" Height="18" CornerRadius="9" BorderBrush="Black" BorderThickness="1"
+                                            Background="DarkGray" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="Ch 8 · GPO_8" FontWeight="SemiBold" FontSize="11" Foreground="#FFC8C8C8"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                    <Button x:Name="Button8" Content="Fire" Width="46" Margin="0,0,6,0"
+                                            Click="ChannelButton_Click"
+                                            PreviewMouseDown="ChannelButton_PreviewMouseDown"
+                                            PreviewMouseUp="ChannelButton_PreviewMouseUp" Style="{StaticResource ChannelButtonStyle}"/>
+                                    <CheckBox x:Name="ToggleMode8" Content="Toggle" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="#FFC8C8C8" FontSize="11"/>
+                                    <Border x:Name="Led8" Width="18" Height="18" CornerRadius="9" BorderBrush="Black" BorderThickness="1"
+                                            Background="DarkGray" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Log -->
+            <Border Grid.Row="2"
+                    Style="{StaticResource SectionPanelStyle}"
+                    Margin="0"
+                    Padding="8,6,8,8"
+                    VerticalAlignment="Stretch">
+                <Grid VerticalAlignment="Stretch">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Style="{StaticResource SectionTitleStyle}" Text="Activity log" Margin="0,0,0,6"/>
+                    <TextBox Grid.Row="1"
+                             x:Name="LogTextBox"
+                             MinHeight="72"
+                             VerticalAlignment="Stretch"
+                             IsReadOnly="True"
+                             VerticalScrollBarVisibility="Auto"
+                             HorizontalScrollBarVisibility="Auto"
+                             TextWrapping="NoWrap"
+                             FontFamily="Consolas"
+                             FontSize="11"
+                             Background="#FF323232"
+                             Foreground="#FFC8C8C8"
+                             BorderBrush="#FF4A4A4A"/>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
