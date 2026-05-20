@@ -69,7 +69,9 @@ internal static class NDIlib
         NDIlib_frame_type_video = 1,
         NDIlib_frame_type_audio = 2,
         NDIlib_frame_type_metadata = 3,
-        NDIlib_frame_type_error = 4
+        NDIlib_frame_type_error = 4,
+        NDIlib_frame_type_status_change = 100,
+        NDIlib_frame_type_source_change = 101
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -80,7 +82,19 @@ internal static class NDIlib
         public NDIlib_recv_bandwidth_e bandwidth;
         [MarshalAs(UnmanagedType.I1)]
         public bool allow_video_fields;
-        public IntPtr p_ndi_name;
+        public IntPtr p_ndi_recv_name;
+    }
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Ansi)]
+    internal struct NDIlib_send_advertiser_create_t
+    {
+        public IntPtr p_url_address;
+    }
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Ansi)]
+    internal struct NDIlib_recv_advertiser_create_t
+    {
+        public IntPtr p_url_address;
     }
 
     [DllImport(NDI_DLL, CallingConvention = CallingConvention.Cdecl)]
@@ -143,6 +157,57 @@ internal static class NDIlib
     internal static extern bool NDIlib_recv_send_metadata(
         IntPtr p_instance,
         ref NDIlib_metadata_frame_t p_metadata);
+
+    [DllImport(NDI_DLL, CallingConvention = CallingConvention.Cdecl)]
+    [return: MarshalAs(UnmanagedType.I1)]
+    internal static extern bool NDIlib_recv_get_source_name(IntPtr p_instance, out IntPtr p_source_name);
+
+    [DllImport(NDI_DLL, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern void NDIlib_recv_free_string(IntPtr p_instance, IntPtr p_string);
+
+    // Discovery Server advertisers (local sender/receiver registration only)
+    [DllImport(NDI_DLL, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern IntPtr NDIlib_send_advertiser_create(ref NDIlib_send_advertiser_create_t createSettings);
+
+    [DllImport(NDI_DLL, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern IntPtr NDIlib_send_advertiser_create(IntPtr createSettings);
+
+    [DllImport(NDI_DLL, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern void NDIlib_send_advertiser_destroy(IntPtr p_instance);
+
+    [DllImport(NDI_DLL, CallingConvention = CallingConvention.Cdecl)]
+    [return: MarshalAs(UnmanagedType.I1)]
+    internal static extern bool NDIlib_send_advertiser_add_sender(IntPtr p_instance, IntPtr p_sender, [MarshalAs(UnmanagedType.I1)] bool allow_monitoring);
+
+    [DllImport(NDI_DLL, CallingConvention = CallingConvention.Cdecl)]
+    [return: MarshalAs(UnmanagedType.I1)]
+    internal static extern bool NDIlib_send_advertiser_del_sender(IntPtr p_instance, IntPtr p_sender);
+
+    // Recv advertiser
+    [DllImport(NDI_DLL, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern IntPtr NDIlib_recv_advertiser_create(ref NDIlib_recv_advertiser_create_t createSettings);
+
+    [DllImport(NDI_DLL, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern IntPtr NDIlib_recv_advertiser_create(IntPtr createSettings);
+
+    [DllImport(NDI_DLL, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern void NDIlib_recv_advertiser_destroy(IntPtr p_instance);
+
+    [DllImport(NDI_DLL, CallingConvention = CallingConvention.Cdecl)]
+    [return: MarshalAs(UnmanagedType.I1)]
+    internal static extern bool NDIlib_recv_advertiser_add_receiver(
+        IntPtr p_instance,
+        IntPtr p_receiver,
+        [MarshalAs(UnmanagedType.I1)] bool allow_controlling,
+        [MarshalAs(UnmanagedType.I1)] bool allow_monitoring,
+        IntPtr p_input_group_name);
+
+    [DllImport(NDI_DLL, CallingConvention = CallingConvention.Cdecl)]
+    [return: MarshalAs(UnmanagedType.I1)]
+    internal static extern bool NDIlib_recv_advertiser_del_receiver(IntPtr p_instance, IntPtr p_receiver);
+
+    internal static string PtrToUtf8(IntPtr ptr) =>
+        ptr == IntPtr.Zero ? string.Empty : Marshal.PtrToStringUTF8(ptr) ?? string.Empty;
 
     internal static IntPtr StringToUtf8(string? text)
     {

@@ -6,6 +6,10 @@ internal sealed class NdiMetadataReceiver : IDisposable
 {
     private IntPtr _recvInstance;
 
+    public IntPtr Instance => _recvInstance;
+
+    public event Action<string>? StatusMessage;
+
     public NdiMetadataReceiver(NDIlib.NDIlib_source_t source)
     {
         var namePtr = NDIlib.StringToUtf8("NDI GPIO Panel Receiver");
@@ -15,7 +19,7 @@ internal sealed class NdiMetadataReceiver : IDisposable
             color_format = NDIlib.NDIlib_recv_color_format_e.NDIlib_recv_color_format_UYVY_BGRA,
             bandwidth = NDIlib.NDIlib_recv_bandwidth_e.NDIlib_recv_bandwidth_metadata_only,
             allow_video_fields = false,
-            p_ndi_name = namePtr
+            p_ndi_recv_name = namePtr
         };
 
         _recvInstance = NDIlib.NDIlib_recv_create_v3(ref create);
@@ -40,8 +44,7 @@ internal sealed class NdiMetadataReceiver : IDisposable
                 p_data = dataPtr
             };
 
-            var ok = NDIlib.NDIlib_recv_send_metadata(_recvInstance, ref frame);
-            // No direct logging here; caller can log if needed.
+            NDIlib.NDIlib_recv_send_metadata(_recvInstance, ref frame);
         }
         finally
         {
@@ -57,22 +60,54 @@ internal sealed class NdiMetadataReceiver : IDisposable
         var metadata = new NDIlib.NDIlib_metadata_frame_t();
         var frameType = NDIlib.NDIlib_recv_capture_v3(_recvInstance, IntPtr.Zero, IntPtr.Zero, ref metadata, timeoutMs);
 
-        if (frameType == NDIlib.NDIlib_frame_type_e.NDIlib_frame_type_metadata)
+        switch (frameType)
         {
-            try
-            {
-                return NDIlib.Utf8ToString(metadata.p_data, metadata.length);
-            }
-            finally
-            {
-                NDIlib.NDIlib_recv_free_metadata(_recvInstance, ref metadata);
-            }
+            case NDIlib.NDIlib_frame_type_e.NDIlib_frame_type_metadata:
+                try
+                {
+                    return NDIlib.Utf8ToString(metadata.p_data, metadata.length);
+                }
+                finally
+                {
+                    NDIlib.NDIlib_recv_free_metadata(_recvInstance, ref metadata);
+                }
+
+            case NDIlib.NDIlib_frame_type_e.NDIlib_frame_type_status_change:
+                StatusMessage?.Invoke("Receiver status changed.");
+                return null;
+
+            case NDIlib.NDIlib_frame_type_e.NDIlib_frame_type_source_change:
+                ReportConnectedSource();
+                return null;
+
+            case NDIlib.NDIlib_frame_type_e.NDIlib_frame_type_error:
+                throw new InvalidOperationException("NDI receiver connection error.");
+
+            default:
+                return null;
         }
+    }
 
-        if (frameType == NDIlib.NDIlib_frame_type_e.NDIlib_frame_type_error)
-            throw new InvalidOperationException("NDI receiver connection error.");
+    private void ReportConnectedSource()
+    {
+        if (_recvInstance == IntPtr.Zero)
+            return;
 
-        return null;
+        if (!NDIlib.NDIlib_recv_get_source_name(_recvInstance, out IntPtr sourceNamePtr))
+            return;
+
+        try
+        {
+            string name = NDIlib.PtrToUtf8(sourceNamePtr);
+            StatusMessage?.Invoke(string.IsNullOrEmpty(name)
+                ? "Receiver disconnected from source."
+                : $"Receiver source: \"{name}\".");
+        }
+        finally
+        {
+            if (sourceNamePtr != IntPtr.Zero)
+                NDIlib.NDIlib_recv_free_string(_recvInstance, sourceNamePtr);
+        }
     }
 
     public void Dispose()

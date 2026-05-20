@@ -12,6 +12,7 @@ namespace GpioPanel;
 public partial class MainWindow : Window
 {
     private IntPtr _ndiSendInstance = IntPtr.Zero;
+    private NdiDiscoveryAdvertiser? _discoveryAdvertiser;
     private NdiMetadataReceiver? _receiver;
     private CancellationTokenSource? _receiverCts;
     private Task? _receiverTask;
@@ -45,6 +46,13 @@ public partial class MainWindow : Window
             return;
         }
 
+        string? discoveryUrl = DiscoveryServerUrlTextBox.Text.Trim();
+        if (string.IsNullOrEmpty(discoveryUrl))
+            discoveryUrl = null;
+
+        _discoveryAdvertiser = new NdiDiscoveryAdvertiser(discoveryUrl);
+        DiscoveryServerUrlTextBox.IsEnabled = false;
+
         SenderStatusTextBlock.Text = "NDI ready. Enter a name and click Start Sender.";
         UpdateConnectionUi();
     }
@@ -58,6 +66,8 @@ public partial class MainWindow : Window
         }
         finally
         {
+            _discoveryAdvertiser?.Dispose();
+            _discoveryAdvertiser = null;
             NDIlib.NDIlib_destroy();
         }
     }
@@ -106,6 +116,11 @@ public partial class MainWindow : Window
         SetStartButtonActiveState(true);
         UpdateConnectionUi();
 
+        if (_discoveryAdvertiser?.RegisterSender(_ndiSendInstance) == true)
+            AppendLog("Sender registered on Discovery Server (monitor).");
+        else if (_discoveryAdvertiser != null)
+            AppendLog("Discovery Server: sender not registered (is the NDI Discovery Server running?).");
+
         // Start metadata capture loop for messages coming from receivers.
         _senderCts = new CancellationTokenSource();
         _senderTask = Task.Run(() => SenderLoopAsync(_senderCts.Token));
@@ -129,6 +144,7 @@ public partial class MainWindow : Window
 
         if (_ndiSendInstance != IntPtr.Zero)
         {
+            _discoveryAdvertiser?.UnregisterSender(_ndiSendInstance);
             NDIlib.NDIlib_send_destroy(_ndiSendInstance);
             _ndiSendInstance = IntPtr.Zero;
         }
@@ -191,6 +207,11 @@ public partial class MainWindow : Window
                 }
 
                 _receiver = receiver;
+                _receiver.StatusMessage += OnReceiverStatusMessage;
+                if (_discoveryAdvertiser?.RegisterReceiver(_receiver.Instance) == true)
+                    AppendLog("Receiver registered on Discovery Server (control + monitor).");
+                else if (_discoveryAdvertiser != null)
+                    AppendLog("Discovery Server: receiver not registered (is the NDI Discovery Server running?).");
                 _receiverCts = new CancellationTokenSource();
                 _receiverTask = Task.Run(() => ReceiverLoopAsync(_receiverCts.Token));
 
@@ -234,8 +255,13 @@ public partial class MainWindow : Window
         _receiverCts = null;
         _receiverTask = null;
 
-        _receiver?.Dispose();
-        _receiver = null;
+        if (_receiver != null)
+        {
+            _discoveryAdvertiser?.UnregisterReceiver(_receiver.Instance);
+            _receiver.StatusMessage -= OnReceiverStatusMessage;
+            _receiver.Dispose();
+            _receiver = null;
+        }
 
         ConnectReceiverButton.Content = "Connect";
         ReceiverStatusTextBlock.Text = "Not connected. Refresh the list and choose a source.";
@@ -618,6 +644,8 @@ public partial class MainWindow : Window
     private void SenderNameTextBox_TextChanged(object sender, TextChangedEventArgs e)
     {
     }
+
+    private void OnReceiverStatusMessage(string msg) => AppendLog(msg);
 
     private void TitleBar_MouseDown(object sender, MouseButtonEventArgs e)
     {

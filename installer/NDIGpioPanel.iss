@@ -1,7 +1,7 @@
 #define MyAppName "NDI GPIO Panel"
-#define MyAppVersion "1.1"
+#define MyAppVersion "1.2"
 #define MyAppExeName "NDIGpioPanel.exe"
-#define MyOutputBase "NDIGpioPanelSetup_1.1"
+#define MyOutputBase "NDIGpioPanelSetup_1.2"
 #define MyAppRoot ".."
 #define MyBuildDir MyAppRoot + "\bin\x64\Release\net8.0-windows"
 #define MyDotNetRuntimeInstaller "Dependencies\windowsdesktop-runtime-8.0.0-win-x64.exe"
@@ -28,7 +28,7 @@ ArchitecturesAllowed=x64
 ArchitecturesInstallIn64BitMode=x64
 PrivilegesRequired=admin
 WizardStyle=modern
-VersionInfoVersion=1.1.0.0
+VersionInfoVersion=1.2.0.0
 CloseApplications=yes
 RestartIfNeededByRun=true
 

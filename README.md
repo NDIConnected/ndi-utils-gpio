@@ -16,6 +16,7 @@ GPIO state is carried in NDI **metadata** XML (`type="gpio"`, version `1.0`). Ea
 
 - **Sender mode** — publish this PC as an NDI source; remote clients receive GPIO commands.
 - **Receiver mode** — connect to a remote NDI source; LEDs show remote state, Fire sends upstream.
+- **NDI Discovery Server** — local sender/receiver are announced when active (`send_advertiser` / `recv_advertiser`) so remote tools can monitor and control connections (port 5959 by default).
 - Demo software disclaimer + NDI license shown during installation (Inno Setup).
 
 ## Requirements
