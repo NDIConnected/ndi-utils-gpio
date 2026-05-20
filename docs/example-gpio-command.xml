@@ -1,0 +1,1 @@
+<ndi_metadata type="gpio" version="1.0"><Device id="gpio_panel_1"><Channel><Id>GPO_1</Id><Direction>output</Direction><Action>set</Action><State>on</State><Value>1</Value><DurationMs>0</DurationMs><TimestampUtc>2026-05-20T12:00:00.000Z</TimestampUtc></Channel></Device></ndi_metadata>

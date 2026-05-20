@@ -2,6 +2,16 @@
 
 WPF control panel that sends and receives **GPIO commands** over **NDI metadata** (8 channels, `GPO_1` … `GPO_8`).
 
+## Metadata format
+
+GPIO state is carried in NDI **metadata** XML (`type="gpio"`, version `1.0`). Each command targets a channel `GPO_1` … `GPO_8` with `State` `on`/`off` (or numeric `Value`).
+
+| Resource | Description |
+|----------|-------------|
+| **[GPIO-over-NDI-v1.0.pdf](GPIO-over-NDI-v1.0.pdf)** | Full specification (normative) |
+| **[docs/METADATA.md](docs/METADATA.md)** | Quick reference for integrators |
+| **[docs/example-gpio-command.xml](docs/example-gpio-command.xml)** | Minimal TX example |
+
 ## Features
 
 - **Sender mode** — publish this PC as an NDI source; remote clients receive GPIO commands.
@@ -30,6 +40,8 @@ Requires [Inno Setup 6](https://jrsoftware.org/isinfo.php). Build the app first,
 & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\NDIGpioPanel.iss
 ```
 
+The installer uses `Resources\disclaimerNDI.rtf` and `Resources\licenseNDI.rtf`.
+
 ## NDI Application Demo Software Disclaimer
 
 This application is provided as a demonstration, proof-of-concept, or experimental software project and is shared publicly through GitHub for evaluation, testing, educational, and development purposes only.
@@ -37,7 +49,7 @@ This application is provided as a demonstration, proof-of-concept, or experiment
 By installing and using this software, you acknowledge and agree that:
 
 * The application may contain bugs, incomplete features, instability, or unexpected behavior.
-* The software is provided “AS IS”, without warranties of any kind, either express or implied.
+* The software is provided "AS IS", without warranties of any kind, either express or implied.
 * The author(s) and contributors assume no responsibility or liability for any damages, data loss, system instability, operational issues, or other consequences resulting from the installation or use of this software.
 * The software is not intended for production, mission-critical, safety-critical, or commercial broadcast operations unless independently validated by the user.
 * No technical support, maintenance, updates, or guarantees are provided.

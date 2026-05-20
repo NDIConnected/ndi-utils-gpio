@@ -6,8 +6,9 @@
 #define MyBuildDir MyAppRoot + "\bin\x64\Release\net8.0-windows"
 #define MyDotNetRuntimeInstaller "Dependencies\windowsdesktop-runtime-8.0.0-win-x64.exe"
 #define MyDotNetMinVersion "8.0.0"
-#define MyLicenseFile MyAppRoot + "\Resources\licenseNDI.rtf"
-#define MyDisclaimerFile MyAppRoot + "\Resources\disclaimerNDI.rtf"
+#define MyResourcesDir MyAppRoot + "\Resources"
+#define MyLicenseFile MyResourcesDir + "\licenseNDI.rtf"
+#define MyDisclaimerFile MyResourcesDir + "\disclaimerNDI.rtf"
 
 [Setup]
 AppId={{BBD500C8-8FB4-41BB-9E4D-EDE9C7AC9D4A}}
@@ -19,7 +20,7 @@ DefaultGroupName={#MyAppName}
 LicenseFile={#MyLicenseFile}
 OutputDir=.
 OutputBaseFilename={#MyOutputBase}
-SetupIconFile={#MyAppRoot}\Resources\ndi-gpio-256x256.ico
+SetupIconFile={#MyResourcesDir}\ndi-gpio-256x256.ico
 UninstallDisplayIcon={app}\ndi-gpio-256x256.ico
 Compression=lzma2/max
 SolidCompression=yes
@@ -45,7 +46,9 @@ Source: "{#MyBuildDir}\NDIGpioPanel.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#MyBuildDir}\NDIGpioPanel.runtimeconfig.json"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#MyBuildDir}\NDIGpioPanel.deps.json"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#MyBuildDir}\Processing.NDI.Lib.x64.dll"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{#MyAppRoot}\Resources\ndi-gpio-256x256.ico"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#MyResourcesDir}\ndi-gpio-256x256.ico"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#MyLicenseFile}"; DestDir: "{app}\Licenses"; DestName: "licenseNDI.rtf"; Flags: ignoreversion
+Source: "{#MyDisclaimerFile}"; DestDir: "{app}\Licenses"; DestName: "disclaimerNDI.rtf"; Flags: ignoreversion
 Source: "THIRD_PARTY_LICENSES.txt"; DestDir: "{app}\Licenses"; Flags: ignoreversion
 Source: "{#MyDotNetRuntimeInstaller}"; DestDir: "{tmp}"; Flags: deleteafterinstall; Check: not IsDotNetDesktopRuntimeInstalled
 
