@@ -30,11 +30,20 @@ Requires [Inno Setup 6](https://jrsoftware.org/isinfo.php). Build the app first,
 & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\NDIGpioPanel.iss
 ```
 
-License/disclaimer RTF files are expected at:
+## NDI Application Demo Software Disclaimer
 
-`..\AAAA DOCS AAAA\disclaimerNDI.rtf`  
-`..\AAAA DOCS AAAA\licenseNDI.rtf`
+This application is provided as a demonstration, proof-of-concept, or experimental software project and is shared publicly through GitHub for evaluation, testing, educational, and development purposes only.
 
-## Disclaimer
+By installing and using this software, you acknowledge and agree that:
 
-This application is demonstration / experimental software provided **as is**, without warranty. NDI® is a trademark of Vizrt NDI AB. This project is not officially affiliated with Vizrt.
+* The application may contain bugs, incomplete features, instability, or unexpected behavior.
+* The software is provided “AS IS”, without warranties of any kind, either express or implied.
+* The author(s) and contributors assume no responsibility or liability for any damages, data loss, system instability, operational issues, or other consequences resulting from the installation or use of this software.
+* The software is not intended for production, mission-critical, safety-critical, or commercial broadcast operations unless independently validated by the user.
+* No technical support, maintenance, updates, or guarantees are provided.
+* Use of this software is entirely at your own risk.
+
+NDI® is a registered trademark of Vizrt NDI AB or its affiliates.
+This project is an independent software project and is not officially supported by or affiliated with Vizrt unless explicitly stated otherwise.
+
+By continuing the installation, you confirm that you have read, understood, and accepted these terms.
