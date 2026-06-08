@@ -7,8 +7,8 @@
 #define MyDotNetRuntimeInstaller "Dependencies\windowsdesktop-runtime-8.0.0-win-x64.exe"
 #define MyDotNetMinVersion "8.0.0"
 #define MyResourcesDir MyAppRoot + "\Resources"
-#define MyLicenseFile MyResourcesDir + "\licenseNDI.rtf"
-#define MyDisclaimerFile MyResourcesDir + "\disclaimerNDI.rtf"
+#define MyLicenseFile MyAppRoot + "\LICENSE"
+#define MyDisclaimerFile MyAppRoot + "\INSTALLER-NOTICE.txt"
 
 [Setup]
 AppId={{BBD500C8-8FB4-41BB-9E4D-EDE9C7AC9D4A}}
@@ -40,15 +40,15 @@ Name: "italian"; MessagesFile: "compiler:Languages\Italian.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-Source: "{#MyDisclaimerFile}"; DestName: "disclaimerNDI.rtf"; Flags: dontcopy
+Source: "{#MyDisclaimerFile}"; DestName: "INSTALLER-NOTICE.txt"; Flags: dontcopy
 Source: "{#MyBuildDir}\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#MyBuildDir}\NDIGpioPanel.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#MyBuildDir}\NDIGpioPanel.runtimeconfig.json"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#MyBuildDir}\NDIGpioPanel.deps.json"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#MyBuildDir}\Processing.NDI.Lib.x64.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#MyResourcesDir}\ndi-gpio-256x256.ico"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{#MyLicenseFile}"; DestDir: "{app}\Licenses"; DestName: "licenseNDI.rtf"; Flags: ignoreversion
-Source: "{#MyDisclaimerFile}"; DestDir: "{app}\Licenses"; DestName: "disclaimerNDI.rtf"; Flags: ignoreversion
+Source: "{#MyLicenseFile}"; DestDir: "{app}\Licenses"; DestName: "LICENSE"; Flags: ignoreversion
+Source: "{#MyDisclaimerFile}"; DestDir: "{app}\Licenses"; DestName: "INSTALLER-NOTICE.txt"; Flags: ignoreversion
 Source: "THIRD_PARTY_LICENSES.txt"; DestDir: "{app}\Licenses"; Flags: ignoreversion
 Source: "{#MyDotNetRuntimeInstaller}"; DestDir: "{tmp}"; Flags: deleteafterinstall; Check: not IsDotNetDesktopRuntimeInstalled
 
@@ -62,15 +62,15 @@ Filename: "{tmp}\windowsdesktop-runtime-8.0.0-win-x64.exe"; Parameters: "/instal
 [Code]
 var
   DisclaimerPage: TWizardPage;
-  DisclaimerRichEdit: TRichEditViewer;
+  DisclaimerMemo: TNewMemo;
   DisclaimerAcceptCheck: TNewCheckBox;
 
-function LoadDisclaimerRtf(): String;
+function LoadDisclaimerText(): String;
 var
   Filename: String;
   AnsiText: AnsiString;
 begin
-  Filename := ExpandConstant('{tmp}\disclaimerNDI.rtf');
+  Filename := ExpandConstant('{tmp}\INSTALLER-NOTICE.txt');
   if not LoadStringFromFile(Filename, AnsiText) then
     Result := ''
   else
@@ -88,17 +88,17 @@ var
 begin
   DisclaimerPage := CreateCustomPage(
     wpWelcome,
-    'Application Disclaimer',
-    'Read and accept this disclaimer to continue. The NDI license agreement is on the next page.');
+    'Installer Notice',
+    'Read and accept this notice to continue. The MIT license agreement is on the next page.');
 
-  ExtractTemporaryFile('disclaimerNDI.rtf');
+  ExtractTemporaryFile('INSTALLER-NOTICE.txt');
 
-  { Checkbox fixed at the bottom — must not be covered by the RTF viewer }
+  { Checkbox fixed at the bottom — must not be covered by the notice text }
   CheckTop := DisclaimerPage.SurfaceHeight - ScaleY(26);
 
   DisclaimerAcceptCheck := TNewCheckBox.Create(DisclaimerPage);
   DisclaimerAcceptCheck.Parent := DisclaimerPage.Surface;
-  DisclaimerAcceptCheck.Caption := 'I have read and accept this disclaimer';
+  DisclaimerAcceptCheck.Caption := 'I have read and accept this notice';
   DisclaimerAcceptCheck.Left := 0;
   DisclaimerAcceptCheck.Top := CheckTop;
   DisclaimerAcceptCheck.Width := DisclaimerPage.SurfaceWidth;
@@ -107,16 +107,16 @@ begin
   DisclaimerAcceptCheck.Checked := False;
   DisclaimerAcceptCheck.OnClick := @DisclaimerAcceptClick;
 
-  DisclaimerRichEdit := TRichEditViewer.Create(DisclaimerPage);
-  DisclaimerRichEdit.Parent := DisclaimerPage.Surface;
-  DisclaimerRichEdit.Left := 0;
-  DisclaimerRichEdit.Top := 0;
-  DisclaimerRichEdit.Width := DisclaimerPage.SurfaceWidth;
-  DisclaimerRichEdit.Height := CheckTop - ScaleY(10);
-  DisclaimerRichEdit.Anchors := [akLeft, akTop, akRight];
-  DisclaimerRichEdit.ReadOnly := True;
-  DisclaimerRichEdit.ScrollBars := ssVertical;
-  DisclaimerRichEdit.RTFText := LoadDisclaimerRtf();
+  DisclaimerMemo := TNewMemo.Create(DisclaimerPage);
+  DisclaimerMemo.Parent := DisclaimerPage.Surface;
+  DisclaimerMemo.Left := 0;
+  DisclaimerMemo.Top := 0;
+  DisclaimerMemo.Width := DisclaimerPage.SurfaceWidth;
+  DisclaimerMemo.Height := CheckTop - ScaleY(10);
+  DisclaimerMemo.Anchors := [akLeft, akTop, akRight];
+  DisclaimerMemo.ReadOnly := True;
+  DisclaimerMemo.ScrollBars := ssVertical;
+  DisclaimerMemo.Text := LoadDisclaimerText();
 end;
 
 procedure CurPageChanged(CurPageID: Integer);

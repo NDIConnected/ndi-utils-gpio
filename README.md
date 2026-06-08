@@ -17,7 +17,7 @@ GPIO state is carried in NDI **metadata** XML (`type="gpio"`, version `1.0`). Ea
 - **Sender mode** — publish this PC as an NDI source; remote clients receive GPIO commands.
 - **Receiver mode** — connect to a remote NDI source; LEDs show remote state, Fire sends upstream.
 - **NDI Discovery Server** — local sender/receiver are announced when active (`send_advertiser` / `recv_advertiser`) so remote tools can monitor and control connections (port 5959 by default).
-- Demo software disclaimer + NDI license shown during installation (Inno Setup).
+- Installer notice (NDI SDK bundling) and MIT license shown during installation (Inno Setup).
 
 ## Requirements
 
@@ -41,22 +41,12 @@ Requires [Inno Setup 6](https://jrsoftware.org/isinfo.php). Build the app first,
 & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\NDIGpioPanel.iss
 ```
 
-The installer uses `Resources\disclaimerNDI.rtf` and `Resources\licenseNDI.rtf`.
+The installer shows [INSTALLER-NOTICE.txt](INSTALLER-NOTICE.txt) (NDI SDK runtime and trademark notice), then the [MIT License](LICENSE). Installed copies are placed under `{app}\Licenses\` together with [installer/THIRD_PARTY_LICENSES.txt](installer/THIRD_PARTY_LICENSES.txt).
 
-## NDI Application Demo Software Disclaimer
+## License
 
-This application is provided as a demonstration, proof-of-concept, or experimental software project and is shared publicly through GitHub for evaluation, testing, educational, and development purposes only.
+Application source code is licensed under the [MIT License](LICENSE).
 
-By installing and using this software, you acknowledge and agree that:
+The NDI SDK runtime (`Processing.NDI.Lib.x64.dll`) is **not** covered by MIT; use is subject to [Vizrt NDI AB](https://ndi.video) SDK terms. See [INSTALLER-NOTICE.txt](INSTALLER-NOTICE.txt) for the full installer notice.
 
-* The application may contain bugs, incomplete features, instability, or unexpected behavior.
-* The software is provided "AS IS", without warranties of any kind, either express or implied.
-* The author(s) and contributors assume no responsibility or liability for any damages, data loss, system instability, operational issues, or other consequences resulting from the installation or use of this software.
-* The software is not intended for production, mission-critical, safety-critical, or commercial broadcast operations unless independently validated by the user.
-* No technical support, maintenance, updates, or guarantees are provided.
-* Use of this software is entirely at your own risk.
-
-NDI® is a registered trademark of Vizrt NDI AB or its affiliates.
-This project is an independent software project and is not officially supported by or affiliated with Vizrt unless explicitly stated otherwise.
-
-By continuing the installation, you confirm that you have read, understood, and accepted these terms.
+NDI® is a registered trademark of Vizrt NDI AB. This project is independent sample software and is not officially supported by Vizrt unless explicitly stated otherwise.
