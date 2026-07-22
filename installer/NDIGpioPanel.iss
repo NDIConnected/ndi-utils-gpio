@@ -47,9 +47,13 @@ Source: "{#MyBuildDir}\NDIGpioPanel.runtimeconfig.json"; DestDir: "{app}"; Flags
 Source: "{#MyBuildDir}\NDIGpioPanel.deps.json"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#MyBuildDir}\Processing.NDI.Lib.x64.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#MyResourcesDir}\ndi-gpio-256x256.ico"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#MyDisclaimerFile}"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#MyAppRoot}\THIRD-PARTY-LICENSES.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#MyAppRoot}\Processing.NDI.Lib.Licenses.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#MyLicenseFile}"; DestDir: "{app}\Licenses"; DestName: "LICENSE"; Flags: ignoreversion
 Source: "{#MyDisclaimerFile}"; DestDir: "{app}\Licenses"; DestName: "INSTALLER-NOTICE.txt"; Flags: ignoreversion
-Source: "THIRD_PARTY_LICENSES.txt"; DestDir: "{app}\Licenses"; Flags: ignoreversion
+Source: "{#MyAppRoot}\THIRD-PARTY-LICENSES.txt"; DestDir: "{app}\Licenses"; DestName: "THIRD-PARTY-LICENSES.txt"; Flags: ignoreversion
+Source: "{#MyAppRoot}\Processing.NDI.Lib.Licenses.txt"; DestDir: "{app}\Licenses"; DestName: "Processing.NDI.Lib.Licenses.txt"; Flags: ignoreversion
 Source: "{#MyDotNetRuntimeInstaller}"; DestDir: "{tmp}"; Flags: deleteafterinstall; Check: not IsDotNetDesktopRuntimeInstalled
 
 [Icons]
