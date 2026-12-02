@@ -92,22 +92,41 @@ internal sealed class NdiDiscoveryAdvertiser : IDisposable
         get { lock (_sync) return _recvAdvertiser != IntPtr.Zero; }
     }
 
+    /// <summary>
+    /// False when the installed NDI runtime predates the advertiser API (entry points missing).
+    /// </summary>
+    public bool IsSupported { get; private set; } = true;
+
     private void EnsureSendAdvertiser()
     {
-        if (_sendAdvertiser != IntPtr.Zero)
+        if (_sendAdvertiser != IntPtr.Zero || !IsSupported)
             return;
 
-        var create = new NDIlib.NDIlib_send_advertiser_create_t { p_url_address = _urlPtr };
-        _sendAdvertiser = NDIlib.NDIlib_send_advertiser_create(ref create);
+        try
+        {
+            var create = new NDIlib.NDIlib_send_advertiser_create_t { p_url_address = _urlPtr };
+            _sendAdvertiser = NDIlib.NDIlib_send_advertiser_create(ref create);
+        }
+        catch (EntryPointNotFoundException)
+        {
+            IsSupported = false;
+        }
     }
 
     private void EnsureRecvAdvertiser()
     {
-        if (_recvAdvertiser != IntPtr.Zero)
+        if (_recvAdvertiser != IntPtr.Zero || !IsSupported)
             return;
 
-        var create = new NDIlib.NDIlib_recv_advertiser_create_t { p_url_address = _urlPtr };
-        _recvAdvertiser = NDIlib.NDIlib_recv_advertiser_create(ref create);
+        try
+        {
+            var create = new NDIlib.NDIlib_recv_advertiser_create_t { p_url_address = _urlPtr };
+            _recvAdvertiser = NDIlib.NDIlib_recv_advertiser_create(ref create);
+        }
+        catch (EntryPointNotFoundException)
+        {
+            IsSupported = false;
+        }
     }
 
     public void Dispose()
