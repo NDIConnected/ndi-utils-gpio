@@ -4,7 +4,7 @@
 
 WPF control panel that sends and receives **GPIO commands** over **NDI metadata** (8 channels, `GPO_1` … `GPO_8`).
 
-**Version:** 1.3  
+**Version:** 1.3.2  
 **Platform:** Windows 10/11 x64  
 **.NET:** 8.0  
 **Status:** Sample / R&D release  

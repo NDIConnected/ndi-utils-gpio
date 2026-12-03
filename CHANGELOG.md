@@ -4,6 +4,14 @@ All notable changes to NDI GPIO Panel are documented here.
 
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.2] — 2026-12
+
+### Changed
+- Scrollbars (activity log, source drop-down) use the dark UI style: thin rounded thumb, no arrow buttons, hover/drag highlight.
+
+### Fixed
+- Removed the light system-colored corner square between the vertical and horizontal scrollbars.
+
 ## [1.3.0] — 2026-12
 
 ### Added
